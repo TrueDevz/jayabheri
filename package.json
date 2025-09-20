@@ -1,0 +1,16 @@
+{
+  "name": "jayabheri-news-functions",
+  "version": "1.0.0",
+  "description": "Serverless functions for Jayabheri News app",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "firebase-admin": "^11.0.0"
+  },
+  "devDependencies": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

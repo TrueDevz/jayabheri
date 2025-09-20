@@ -1,0 +1,59 @@
+[build]
+  functions = "netlify-functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[dev]
+  # Allow requests from other ports during development
+  publish = "."
+  port = 8889
+  targetPort = 4000
+  # Allow CORS for development
+  framework = "#auto"
+
+[[redirects]]
+  from = "/api/send-notification"
+  to = "/.netlify/functions/send-notification"
+  status = 200
+
+[[redirects]]
+  from = "/api/send-webpush-notification"
+  to = "/.netlify/functions/send-notification"
+  status = 200
+
+[[redirects]]
+  from = "/api/send-fcm-notification"
+  to = "/.netlify/functions/send-notification"
+  status = 200
+
+[[redirects]]
+  from = "/api/save-fcm-token"
+  to = "/.netlify/functions/save-fcm-token"
+  status = 200
+
+[[redirects]]
+  from = "/api/save-subscription"
+  to = "/.netlify/functions/save-subscription"
+  status = 200
+
+[[redirects]]
+  from = "/api/list-tokens"
+  to = "/.netlify/functions/list-tokens"
+  status = 200
+
+[[redirects]]
+  from = "/icons/*"
+  to = "/icons/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/images/*"
+  to = "/images/:splat"
+  status = 200
+
+# IMPORTANT: This catch-all must be LAST
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

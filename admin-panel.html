@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jayabheri News - Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@100..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3f37c9;
+      --success: #4cc9f0;
+      --danger: #f72585;
+      --warning: #f8961e;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --sidebar-width: 250px;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Anek Telugu', sans-serif; background: #f0f2f5; color: #333; display: flex; min-height: 100vh; }
+    
+    .sidebar { width: var(--sidebar-width); background: linear-gradient(180deg, var(--primary), var(--secondary)); color: white; height: 100vh; position: fixed; }
+    .sidebar-header { padding: 20px; background: rgba(0,0,0,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-menu { padding: 20px 0; }
+    .sidebar-menu-item { padding: 15px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: all 0.3s; border-left: 4px solid transparent; }
+    .sidebar-menu-item:hover, .sidebar-menu-item.active { background: rgba(255,255,255,0.1); border-left: 4px solid white; }
+    .logout-btn { margin: 20px; padding: 12px 20px; background: rgba(255,255,255,0.2); border: none; border-radius: 6px; color: white; cursor: pointer; width: calc(100% - 40px); }
+    
+    .main-content { flex: 1; margin-left: var(--sidebar-width); padding: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #dee2e6; }
+    .header h1 { color: var(--primary); font-size: 28px; }
+    
+    .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .card { background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 20px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .card-icon { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .bg-primary { background: rgba(67, 97, 238, 0.1); color: var(--primary); }
+    .bg-success { background: rgba(76, 201, 240, 0.1); color: var(--success); }
+    .bg-warning { background: rgba(248, 150, 30, 0.1); color: var(--warning); }
+    .bg-danger { background: rgba(247, 37, 133, 0.1); color: var(--danger); }
+    
+    .form-container, .table-container, .notification-form { background: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 30px; margin-bottom: 30px; display: none; }
+    .form-container.active, .table-container.active, .notification-form.active { display: block; }
+    
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+    .form-control { width: 100%; padding: 12px 15px; border: 1px solid #ced4da; border-radius: 6px; font-size: 16px; }
+    .btn { padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-warning { background: var(--warning); color: white; }
+    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #dee2e6; }
+    th { background: #f8f9fa; font-weight: 600; color: #555; }
+    
+    .result-message { padding: 15px; border-radius: 6px; margin: 20px 0; display: none; }
+    .result-message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .result-message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2><span class="material-icons">dashboard</span> Admin Panel</h2>
+    </div>
+    <div class="sidebar-menu">
+      <div class="sidebar-menu-item active" data-target="dashboard">
+        <span class="material-icons">dashboard</span>
+        <span>Dashboard</span>
+      </div>
+      <div class="sidebar-menu-item" data-target="news-form">
+        <span class="material-icons">article</span>
+        <span>Manage News</span>
+      </div>
+      <div class="sidebar-menu-item" data-target="news-list">
+        <span class="material-icons">list</span>
+        <span>News List</span>
+      </div>
+      <div class="sidebar-menu-item" data-target="ad-form">
+        <span class="material-icons">campaign</span>
+        <span>Manage Ads</span>
+      </div>
+      <div class="sidebar-menu-item" data-target="ad-list">
+        <span class="material-icons">list</span>
+        <span>Ads List</span>
+      </div>
+      <div class="sidebar-menu-item" data-target="notifications">
+        <span class="material-icons">notifications</span>
+        <span>Send Notifications</span>
+      </div>
+    </div>
+    <button class="logout-btn" id="logoutBtn">
+      <span class="material-icons">logout</span> Logout
+    </button>
+  </div>
+  
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="header">
+      <h1>Admin Dashboard</h1>
+      <div>Admin User</div>
+    </div>
+    
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard-section active">
+      <div class="dashboard-cards">
+        <div class="card">
+          <div class="card-header">
+            <h3>Total News</h3>
+            <div class="card-icon bg-primary">
+              <span class="material-icons">article</span>
+            </div>
+          </div>
+          <div class="card-body" id="newsCount">0</div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Total Ads</h3>
+            <div class="card-icon bg-success">
+              <span class="material-icons">campaign</span>
+            </div>
+          </div>
+          <div class="card-body" id="adsCount">0</div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header"><h3>Quick Actions</h3></div>
+        <div>
+          <button class="btn btn-primary" data-target="news-form">Add News</button>
+          <button class="btn btn-success" data-target="ad-form">Add Advertisement</button>
+          <button class="btn btn-warning" data-target="notifications">Send Notification</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- News Form -->
+    <div id="news-form" class="form-container">
+      <h2>Add/Edit News</h2>
+      <form id="newsForm">
+        <input type="hidden" id="newsId">
+        <div class="form-group">
+          <label for="newsTitle">Title *</label>
+          <input type="text" id="newsTitle" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="newsSummary">Summary</label>
+          <textarea id="newsSummary" class="form-control"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="newsContent">Content *</label>
+          <textarea id="newsContent" class="form-control" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="newsImageUrl">Image URL</label>
+          <input type="url" id="newsImageUrl" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="newsCategory">Category</label>
+          <select id="newsCategory" class="form-control">
+            <option value="">Select category</option>
+            <option value="Politics">Politics</option>
+            <option value="Sports">Sports</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Technology">Technology</option>
+            <option value="Business">Business</option>
+            <option value="Health">Health</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newsDate">Date</label>
+          <input type="date" id="newsDate" class="form-control">
+        </div>
+        <div class="result-message" id="newsResultMessage"></div>
+        <div>
+          <button type="submit" class="btn btn-primary">Save News</button>
+          <button type="button" class="btn btn-outline" id="cancelNewsBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+    
+    <!-- News List -->
+    <div id="news-list" class="table-container">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h2>News Articles</h2>
+        <button class="btn btn-primary" id="addNewsBtn">Add News</button>
+      </div>
+      <div class="result-message" id="newsListResultMessage"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="newsTableBody"></tbody>
+      </table>
+    </div>
+    
+    <!-- Ad Form -->
+    <div id="ad-form" class="form-container">
+      <h2>Add/Edit Advertisement</h2>
+      <form id="adForm">
+        <input type="hidden" id="adId">
+        <div class="form-group">
+          <label for="adTitle">Title *</label>
+          <input type="text" id="adTitle" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="adDescription">Description</label>
+          <textarea id="adDescription" class="form-control"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="adImageUrl">Image URL</label>
+          <input type="url" id="adImageUrl" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="adLink">Link URL *</label>
+          <input type="url" id="adLink" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="adDate">Date</label>
+          <input type="date" id="adDate" class="form-control">
+        </div>
+        <div class="result-message" id="adResultMessage"></div>
+        <div>
+          <button type="submit" class="btn btn-success">Save Ad</button>
+          <button type="button" class="btn btn-outline" id="cancelAdBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+    
+    <!-- Ad List -->
+    <div id="ad-list" class="table-container">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h2>Advertisements</h2>
+        <button class="btn btn-success" id="addAdBtn">Add Ad</button>
+      </div>
+      <div class="result-message" id="adListResultMessage"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Link</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adTableBody"></tbody>
+      </table>
+    </div>
+    
+    <!-- Notifications Section -->
+    <div id="notifications" class="notification-form">
+      <h2>Send Push Notification</h2>
+      <form id="notificationForm">
+        <div class="form-group">
+          <label for="notificationTitle">Title *</label>
+          <input type="text" id="notificationTitle" class="form-control" placeholder="Enter notification title" value="Breaking News" required>
+        </div>
+        <div class="form-group">
+          <label for="notificationBody">Message *</label>
+          <textarea id="notificationBody" class="form-control" placeholder="Enter notification message" rows="4" required>Check out our latest news update!</textarea>
+        </div>
+        <div class="form-group">
+          <label for="notificationUrl">URL (optional)</label>
+          <input type="text" id="notificationUrl" class="form-control" placeholder="Enter URL to open when clicked" value="/">
+        </div>
+        <div class="form-group">
+          <label for="notificationMethod">Send Method</label>
+          <select id="notificationMethod" class="form-control">
+            <option value="firebase">Firebase Cloud Messaging</option>
+            <option value="webpush">Web Push API</option>
+          </select>
+        </div>
+        <div class="result-message" id="notificationResultMessage"></div>
+        <div>
+          <button type="submit" class="btn btn-warning">Send Notification</button>
+        </div>
+      </form>
+      
+      <div class="card" style="margin-top: 30px;">
+        <div class="card-header"><h3>Subscriber Statistics</h3></div>
+        <div class="card-body">
+          <p><strong>FCM Tokens:</strong> <span id="fcmTokensCount">0</span></p>
+          <p><strong>Web Push Subscriptions:</strong> <span id="webPushSubscriptionsCount">0</span></p>
+          <button class="btn btn-outline" id="refreshSubscribersBtn">Refresh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configuration
+    const API_URL = "https://script.google.com/macros/s/AKfycbyRGc64KGE0eZcorPVU1fo6Y7ujSZaBrU15Q5tKxYZBZVJ3ZX_W944psfF_GcMDIHa2Eg/exec";
+    
+    // Check authentication
+    if (localStorage.getItem('adminLoggedIn') !== 'true') {
+      window.location.href = 'admin_login.html';
+    }
+    
+    // DOM Elements
+    const sidebarItems = document.querySelectorAll('.sidebar-menu-item');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const sections = document.querySelectorAll('.dashboard-section, .form-container, .table-container, .notification-form');
+    
+    // Navigation
+    sidebarItems.forEach(item => {
+      item.addEventListener('click', function() {
+        const target = this.dataset.target;
+        sidebarItems.forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        sections.forEach(section => {
+          section.classList.remove('active');
+          if (section.id === target) section.classList.add('active');
+        });
+        if (target === 'news-list') loadNewsList();
+        else if (target === 'ad-list') loadAdsList();
+        else if (target === 'dashboard') loadDashboardStats();
+      });
+    });
+    
+    // Quick action buttons
+    document.querySelectorAll('[data-target]').forEach(button => {
+      button.addEventListener('click', function() {
+        const target = this.dataset.target;
+        sidebarItems.forEach(item => {
+          item.classList.remove('active');
+          if (item.dataset.target === target) item.classList.add('active');
+        });
+        sections.forEach(section => {
+          section.classList.remove('active');
+          if (section.id === target) section.classList.add('active');
+        });
+        if (target === 'news-list') loadNewsList();
+        else if (target === 'ad-list') loadAdsList();
+      });
+    });
+    
+    // Logout
+    logoutBtn.addEventListener('click', function() {
+      localStorage.removeItem('adminLoggedIn');
+      window.location.href = 'admin_login.html';
+    });
+    
+    // Cancel buttons
+    document.getElementById('cancelNewsBtn').addEventListener('click', function() {
+      document.getElementById('newsForm').reset();
+      document.getElementById('newsId').value = '';
+      showSection('dashboard');
+    });
+    
+    document.getElementById('addNewsBtn').addEventListener('click', function() {
+      showSection('news-form');
+      document.getElementById('newsForm').reset();
+      document.getElementById('newsId').value = '';
+    });
+    
+    // Show section helper
+    function showSection(sectionId) {
+      sections.forEach(section => section.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+      sidebarItems.forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.target === sectionId) item.classList.add('active');
+      });
+    }
+    
+    // Missing function definitions
+    function showMessage(element, message, type) {
+      element.textContent = message;
+      element.className = 'result-message ' + type;
+      element.style.display = 'block';
+      setTimeout(() => { element.style.display = 'none'; }, 5000);
+    }
+    
+    // Edit News
+    async function editNews(id) {
+      try {
+        const response = await fetch(API_URL + '?sheet=News');
+        const newsData = await response.json();
+        const newsItem = newsData.find(item => String(item.id) === String(id));
+        if (newsItem) {
+          document.getElementById('newsId').value = newsItem.id || '';
+          document.getElementById('newsTitle').value = newsItem.title || '';
+          document.getElementById('newsSummary').value = newsItem.summary || '';
+          document.getElementById('newsContent').value = newsItem.content || '';
+          document.getElementById('newsImageUrl').value = newsItem.image_url || '';
+          document.getElementById('newsCategory').value = newsItem.category || '';
+          document.getElementById('newsDate').value = newsItem.date || '';
+          showSection('news-form');
+        }
+      } catch (error) {
+        console.error('Error loading news item:', error);
+        showMessage(document.getElementById('newsListResultMessage'), 'Error loading news item', 'error');
+      }
+    }
+    
+    // Delete News
+    async function deleteNews(id) {
+      if (!confirm('Are you sure you want to delete this news article?')) return;
+      try {
+        const payload = { action: 'deleteNews', id: id };
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          showMessage(document.getElementById('newsListResultMessage'), 'News article deleted successfully!', 'success');
+          loadNewsList();
+          loadDashboardStats();
+        } else {
+          showMessage(document.getElementById('newsListResultMessage'), 'Error: ' + (result.message || 'Failed to delete news'), 'error');
+        }
+      } catch (error) {
+        console.error('Error deleting news:', error);
+        showMessage(document.getElementById('newsListResultMessage'), 'Error: ' + error.message, 'error');
+      }
+    }
+    
+    // Edit Ad
+    async function editAd(id) {
+      try {
+        const response = await fetch(API_URL + '?sheet=Ads');
+        const adsData = await response.json();
+        const adItem = adsData.find(item => String(item.id) === String(id));
+        if (adItem) {
+          document.getElementById('adId').value = adItem.id || '';
+          document.getElementById('adTitle').value = adItem.title || '';
+          document.getElementById('adDescription').value = adItem.description || '';
+          document.getElementById('adImageUrl').value = adItem.image_url || '';
+          document.getElementById('adLink').value = adItem.link || '';
+          document.getElementById('adDate').value = adItem.date || '';
+          showSection('ad-form');
+        }
+      } catch (error) {
+        console.error('Error loading advertisement:', error);
+        showMessage(document.getElementById('adListResultMessage'), 'Error loading advertisement', 'error');
+      }
+    }
+    
+    // Delete Ad
+    async function deleteAd(id) {
+      if (!confirm('Are you sure you want to delete this advertisement?')) return;
+      try {
+        const payload = { action: 'deleteAd', id: id };
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          showMessage(document.getElementById('adListResultMessage'), 'Advertisement deleted successfully!', 'success');
+          loadAdsList();
+          loadDashboardStats();
+        } else {
+          showMessage(document.getElementById('adListResultMessage'), 'Error: ' + (result.message || 'Failed to delete advertisement'), 'error');
+        }
+      } catch (error) {
+        console.error('Error deleting advertisement:', error);
+        showMessage(document.getElementById('adListResultMessage'), 'Error: ' + error.message, 'error');
+      }
+    }
+    
+    // Dashboard Stats
+    async function loadDashboardStats() {
+      try {
+        const newsResponse = await fetch(API_URL + '?sheet=News');
+        const newsData = await newsResponse.json();
+        document.getElementById('newsCount').textContent = newsData.length || 0;
+        const adsResponse = await fetch(API_URL + '?sheet=Ads');
+        const adsData = await adsResponse.json();
+        document.getElementById('adsCount').textContent = adsData.length || 0;
+      } catch (error) {
+        console.error('Error loading dashboard stats:', error);
+      }
+    }
+    
+    // Load News List
+    async function loadNewsList() {
+      try {
+        const response = await fetch(API_URL + '?sheet=News');
+        const newsData = await response.json();
+        const tableBody = document.getElementById('newsTableBody');
+        tableBody.innerHTML = '';
+        if (newsData && newsData.length > 0) {
+          newsData.forEach(item => {
+            const row = document.createElement('tr');
+            row.innerHTML = 
+              '<td>' + (item.id || '') + '</td>' +
+              '<td>' + (item.title || '') + '</td>' +
+              '<td>' + (item.category || '') + '</td>' +
+              '<td>' + (item.date || '') + '</td>' +
+              '<td>' +
+                '<button class="btn btn-outline" onclick="editNews(\'' + item.id + '\')">Edit</button>' +
+                '<button class="btn btn-danger" onclick="deleteNews(\'' + item.id + '\')">Delete</button>' +
+              '</td>';
+            tableBody.appendChild(row);
+          });
+        } else {
+          tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No news articles found</td></tr>';
+        }
+      } catch (error) {
+        console.error('Error loading news list:', error);
+        document.getElementById('newsTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:red;">Error loading news articles</td></tr>';
+      }
+    }
+    
+    // Load Ads List
+    async function loadAdsList() {
+      try {
+        const response = await fetch(API_URL + '?sheet=Ads');
+        const adsData = await response.json();
+        const tableBody = document.getElementById('adTableBody');
+        tableBody.innerHTML = '';
+        if (adsData && adsData.length > 0) {
+          adsData.forEach(item => {
+            const row = document.createElement('tr');
+            row.innerHTML = 
+              '<td>' + (item.id || '') + '</td>' +
+              '<td>' + (item.title || '') + '</td>' +
+              '<td>' + (item.link || '') + '</td>' +
+              '<td>' + (item.date || '') + '</td>' +
+              '<td>' +
+                '<button class="btn btn-outline" onclick="editAd(\'' + item.id + '\')">Edit</button>' +
+                '<button class="btn btn-danger" onclick="deleteAd(\'' + item.id + '\')">Delete</button>' +
+              '</td>';
+            tableBody.appendChild(row);
+          });
+        } else {
+          tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No advertisements found</td></tr>';
+        }
+      } catch (error) {
+        console.error('Error loading ads list:', error);
+        document.getElementById('adTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:red;">Error loading advertisements</td></tr>';
+      }
+    }
+    
+    // News Form Handling
+    document.getElementById('newsForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const resultMessage = document.getElementById('newsResultMessage');
+      const newsId = document.getElementById('newsId').value;
+      const title = document.getElementById('newsTitle').value;
+      const summary = document.getElementById('newsSummary').value;
+      const content = document.getElementById('newsContent').value;
+      const imageUrl = document.getElementById('newsImageUrl').value;
+      const category = document.getElementById('newsCategory').value;
+      const date = document.getElementById('newsDate').value || new Date().toISOString().split('T')[0];
+      
+      try {
+        const payload = {
+          action: newsId ? 'upsertNews' : 'upsertNews',
+          item: {
+            id: newsId || '',
+            title: title,
+            summary: summary,
+            content: content,
+            image_url: imageUrl,
+            category: category,
+            date: date
+          }
+        };
+        
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        const result = await response.json();
+        if (result.status === 'success') {
+          showMessage(resultMessage, 'News ' + (newsId ? 'updated' : 'created') + ' successfully!', 'success');
+          document.getElementById('newsForm').reset();
+          document.getElementById('newsId').value = '';
+          loadDashboardStats();
+        } else {
+          showMessage(resultMessage, 'Error: ' + (result.message || 'Failed to save news'), 'error');
+        }
+      } catch (error) {
+        console.error('Error saving news:', error);
+        showMessage(resultMessage, 'Error: ' + error.message, 'error');
+      }
+    });
+    
+    // Ad Form Handling
+    document.getElementById('adForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const resultMessage = document.getElementById('adResultMessage');
+      const adId = document.getElementById('adId').value;
+      const title = document.getElementById('adTitle').value;
+      const description = document.getElementById('adDescription').value;
+      const imageUrl = document.getElementById('adImageUrl').value;
+      const link = document.getElementById('adLink').value;
+      const date = document.getElementById('adDate').value || new Date().toISOString().split('T')[0];
+      
+      try {
+        const payload = {
+          action: adId ? 'upsertAd' : 'upsertAd',
+          item: {
+            id: adId || '',
+            title: title,
+            description: description,
+            image_url: imageUrl,
+            link: link,
+            date: date
+          }
+        };
+        
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        const result = await response.json();
+        if (result.status === 'success') {
+          showMessage(resultMessage, 'Advertisement ' + (adId ? 'updated' : 'created') + ' successfully!', 'success');
+          document.getElementById('adForm').reset();
+          document.getElementById('adId').value = '';
+          loadDashboardStats();
+        } else {
+          showMessage(resultMessage, 'Error: ' + (result.message || 'Failed to save advertisement'), 'error');
+        }
+      } catch (error) {
+        console.error('Error saving advertisement:', error);
+        showMessage(resultMessage, 'Error: ' + error.message, 'error');
+      }
+    });
+    
+    // Notification Form Handling
+    document.getElementById('notificationForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const resultMessage = document.getElementById('notificationResultMessage');
+      const title = document.getElementById('notificationTitle').value;
+      const body = document.getElementById('notificationBody').value;
+      const url = document.getElementById('notificationUrl').value;
+      const method = document.getElementById('notificationMethod').value;
+      
+      if (!title || !body) {
+        showMessage(resultMessage, 'Please fill in both title and message', 'error');
+        return;
+      }
+      
+      try {
+        let response;
+        
+        if (method === 'firebase') {
+          // Send via Firebase
+          response = await fetch('/api/send-fcm-notification', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, body, url })
+          });
+        } else {
+          // Send via Web Push API
+          response = await fetch('/api/send-webpush-notification', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, body, url })
+          });
+        }
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          showMessage(resultMessage, 'Success: ' + result.message, 'success');
+        } else {
+          showMessage(resultMessage, 'Error: ' + (result.error || 'Failed to send notification'), 'error');
+        }
+      } catch (error) {
+        console.error('Error sending notification:', error);
+        showMessage(resultMessage, 'Error: ' + error.message, 'error');
+      }
+    });
+    
+    // Subscriber Stats
+    async function loadSubscriberStats() {
+      try {
+        document.getElementById('fcmTokensCount').textContent = '0';
+        document.getElementById('webPushSubscriptionsCount').textContent = '0';
+      } catch (error) {
+        console.error('Error loading subscriber stats:', error);
+      }
+    }
+    
+    document.getElementById('refreshSubscribersBtn').addEventListener('click', loadSubscriberStats);
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      loadDashboardStats();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('newsDate').value = today;
+      document.getElementById('adDate').value = today;
+    });
+  </script>
+</body>
+</html>

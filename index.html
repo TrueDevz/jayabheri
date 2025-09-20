@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jayabheri News</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@100..800&display=swap" rel="stylesheet">
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-messaging-compat.js"></script>
+  <!-- iOS Safari -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Jayabheri News">
+  <link rel="apple-touch-icon" href="/images/logo.png">
+  <!-- Windows -->
+  <meta name="msapplication-TileImage" content="images/logo.png">
+  <meta name="msapplication-TileColor" content="#4361ee">
+  <!-- Theme color for address bar -->
+  <meta name="theme-color" content="#4361ee">
+</head>
+<body>
+  <!-- Dark mode toggle -->
+  <div class="dark-mode-toggle" id="darkModeToggle">
+    <span class="material-icons">dark_mode</span>
+  </div>
+
+  <!-- Drawer Navigation -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <h2>Menu</h2>
+      <span class="close-drawer material-icons" id="closeDrawer">close</span>
+    </div>
+    <div class="drawer-content">
+      <ul class="drawer-menu">
+        <li>
+          <a href="index.html" class="drawer-link active">
+            <span class="material-icons">home</span>
+            <span>Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="trending.html" class="drawer-link">
+            <span class="material-icons">trending_up</span>
+            <span>Trending</span>
+          </a>
+        </li>
+        <li>
+          <a href="bookmarks.html" class="drawer-link">
+            <span class="material-icons">bookmark</span>
+            <span>Bookmarks</span>
+          </a>
+        </li>
+        <li>
+          <a href="profile.html" class="drawer-link">
+            <span class="material-icons">person</span>
+            <span>Profile</span>
+          </a>
+        </li>
+        <li class="drawer-divider"></li>
+        <li>
+          <a href="#" class="drawer-link" data-category="category">
+            <span class="material-icons">category</span>
+            <span>Categories</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="drawer-link" data-category="Local News">
+            <span class="material-icons">location_on</span>
+            <span>Local News</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="drawer-link" data-category="Sports">
+            <span class="material-icons">sports</span>
+            <span>Sports</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="drawer-link" data-category="Business">
+            <span class="material-icons">business</span>
+            <span>Business</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="drawer-link" data-category="Entertainment">
+            <span class="material-icons">movie</span>
+            <span>Entertainment</span>
+          </a>
+        </li>
+        <li class="drawer-divider"></li>
+        <li>
+          <a href="#" class="drawer-link">
+            <span class="material-icons">settings</span>
+            <span>Settings</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="drawer-link">
+            <span class="material-icons">info</span>
+            <span>About</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="drawer-link">
+            <span class="material-icons">contact_support</span>
+            <span>Contact</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  
+  <!-- Overlay for drawer -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+
+  <header>
+    <div class="header-content">
+      <div class="header-left">
+        <span class="material-icons menu-icon" id="menuIcon">menu</span>
+      </div>
+  <img src="images/logo.png" alt="Jayabheri News Logo" style="height:40px;vertical-align:middle;">
+      <div class="header-right">
+        <span class="material-icons search-icon" id="searchIcon">search</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search Bar -->
+  <div class="search-container" id="searchContainer">
+    <div class="search-bar">
+      <span class="material-icons search-back-icon" id="searchBackIcon">arrow_back</span>
+      <input type="text" id="searchInput" placeholder="వార్తలను వెతకండి...">
+      <span class="material-icons search-clear-icon" id="searchClearIcon">clear</span>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <main id="news-container">
+    <p>వార్తలు లోడ్ అవుతున్నాయి...</p>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-tab="home">
+      <span class="material-icons nav-icon">home</span>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" data-tab="trending">
+      <span class="material-icons nav-icon">trending_up</span>
+      <span class="nav-label">Trending</span>
+    </div>
+    <div class="nav-item" data-tab="bookmarks">
+      <span class="material-icons nav-icon">bookmark</span>
+      <span class="nav-label">Saved</span>
+    </div>
+    <div class="nav-item" data-tab="profile">
+      <span class="material-icons nav-icon">person</span>
+      <span class="nav-label">Profile</span>
+    </div>
+  </nav>
+
+  <script src="common.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
